@@ -1,3 +1,7 @@
+<p align="center">
+  <b>English</b> | <a href="README.fa.md">فارسی</a>
+</p>
+
 # github-mcp-lite
 
 A minimal [MCP](https://modelcontextprotocol.io) (Model Context Protocol) server
@@ -181,6 +185,12 @@ A typical session once the server is registered with your MCP client:
 - Because this server has `openWorldHint: true` on every tool (it makes
   real network calls to `api.github.com`), only run it with a token scoped
   to what you actually need.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines. This project follows a
+[Code of Conduct](CODE_OF_CONDUCT.md). To report a security issue, see
+[SECURITY.md](SECURITY.md).
 
 ## License
 
