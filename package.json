@@ -1,0 +1,19 @@
+{
+  "name": "github-mcp-lite",
+  "version": "1.0.0",
+  "description": "Minimal MCP server for creating GitHub repos, committing files, and publishing releases via a PAT — no Docker, no Copilot subscription required",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MatinMHF/github-mcp-lite.git"
+  },
+  "bin": {
+    "github-mcp-lite": "./index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.23.8"
+  }
+}
