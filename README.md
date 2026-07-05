@@ -15,6 +15,28 @@ behind a Copilot entitlement. This server talks directly to the regular
 GitHub REST API (`api.github.com`) over plain `fetch`, so it's a single
 dependency-light file you can read top to bottom in a few minutes.
 
+## Table of Contents
+
+- [Why this exists](#why-this-exists)
+- [Tools](#tools)
+  - [get\_authenticated\_user](#get_authenticated_user)
+  - [create\_repository](#create_repository)
+  - [commit\_files](#commit_files)
+  - [create\_release](#create_release)
+  - [delete\_repository](#delete_repository)
+- [Installation](#installation)
+  - [Prerequisites](#prerequisites)
+  - [Clone and install dependencies](#clone-and-install-dependencies)
+  - [Configure your token](#configure-your-token)
+- [Usage](#usage)
+  - [Run directly](#run-directly)
+  - [Register with Claude Code](#register-with-claude-code)
+  - [Register with Claude Desktop](#register-with-claude-desktop-or-any-mcp-compatible-client)
+  - [Example workflow](#example-workflow)
+- [Security notes](#security-notes)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Why this exists
 
 Most MCP GitHub integrations either require a full local git toolchain, a
