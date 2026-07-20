@@ -16,28 +16,6 @@ Personal Access Token (PAT) ساده.
 REST API معمولی گیت‌هاب (`api.github.com`) از طریق `fetch` ساده صحبت می‌کند، پس
 یک فایل تک و کم‌وابستگی است که می‌توانید در چند دقیقه از اول تا آخر بخوانید.
 
-## فهرست مطالب
-
-- [چرا این پروژه ساخته شد](#چرا-این-پروژه-ساخته-شد)
-- [ابزارها](#ابزارها)
-  - [get\_authenticated\_user](#get_authenticated_user)
-  - [create\_repository](#create_repository)
-  - [commit\_files](#commit_files)
-  - [create\_release](#create_release)
-  - [delete\_repository](#delete_repository)
-- [نصب](#نصب)
-  - [پیش‌نیازها](#پیش‌نیازها)
-  - [کلون و نصب وابستگی‌ها](#کلون-و-نصب-وابستگی‌ها)
-  - [پیکربندی توکن](#پیکربندی-توکن)
-- [استفاده](#استفاده)
-  - [اجرای مستقیم](#اجرای-مستقیم)
-  - [ثبت در Claude Code](#ثبت-در-claude-code)
-  - [ثبت در Claude Desktop](#ثبت-در-claude-desktop-یا-هر-کلاینت-سازگار-با-mcp)
-  - [مثال یک جریان کاری](#مثال-یک-جریان-کاری)
-- [نکات امنیتی](#نکات-امنیتی)
-- [مشارکت](#مشارکت)
-- [مجوز](#مجوز)
-
 ## چرا این پروژه ساخته شد
 
 بیشتر ابزارهای اتصال MCP به گیت‌هاب یا به یک ابزار کامل git محلی نیاز دارند، یا
@@ -52,8 +30,6 @@ REST API معمولی گیت‌هاب (`api.github.com`) از طریق `fetch` �
 
 ## ابزارها
 
-<div dir="ltr">
-
 | ابزار | توضیح | مخرب؟ |
 | --- | --- | --- |
 | `get_authenticated_user` | نام کاربری/پروفایل حساب متعلق به توکن پیکربندی‌شده را برمی‌گرداند. | خیر |
@@ -61,8 +37,6 @@ REST API معمولی گیت‌هاب (`api.github.com`) از طریق `fetch` �
 | `commit_files` | یک یا چند فایل متنی را در یک کامیت واحد ایجاد یا به‌روزرسانی می‌کند. | بله (محتوای فایل را بازنویسی می‌کند) |
 | `create_release` | یک ریلیز تگ‌شده در گیت‌هاب منتشر می‌کند. | خیر |
 | `delete_repository` | یک مخزن را برای همیشه حذف می‌کند. نیاز به scope توکن `delete_repo` دارد. | **بله، غیرقابل‌بازگشت** |
-
-</div>
 
 هر ابزار با متادیتای `readOnlyHint` / `destructiveHint` / `openWorldHint`
 حاشیه‌نویسی شده است تا کلاینت‌های MCP بتوانند تأییدیه‌های مناسب را نمایش دهند.
@@ -73,21 +47,15 @@ REST API معمولی گیت‌هاب (`api.github.com`) از طریق `fetch` �
 
 ### `create_repository`
 
-<div dir="ltr">
-
 | پارامتر | نوع | الزامی | توضیحات |
 | --- | --- | --- | --- |
 | `name` | string | بله | نام مخزن |
 | `description` | string | خیر | توضیح مخزن |
 | `private` | boolean | خیر | پیش‌فرض `false` (عمومی) |
 
-</div>
-
 خروجی: `{ full_name, html_url, clone_url, default_branch }`.
 
 ### `commit_files`
-
-<div dir="ltr">
 
 | پارامتر | نوع | الزامی | توضیحات |
 | --- | --- | --- | --- |
@@ -97,15 +65,11 @@ REST API معمولی گیت‌هاب (`api.github.com`) از طریق `fetch` �
 | `message` | string | بله | پیام کامیت |
 | `files` | آرایه‌ای از `{ path, content }` | بله | فقط محتوای متنی UTF-8؛ حداقل یک فایل |
 
-</div>
-
 این ابزار به‌صورت داخلی blobها، یک tree و یک کامیت را از طریق Git Data API
 می‌سازد، سپس ref شاخه را fast-forward می‌کند — پس یک کامیت واقعی است، نه یک
 کامیت به ازای هر فایل. خروجی: `{ commit_sha, html_url, files_changed }`.
 
 ### `create_release`
-
-<div dir="ltr">
 
 | پارامتر | نوع | الزامی | توضیحات |
 | --- | --- | --- | --- |
@@ -118,20 +82,14 @@ REST API معمولی گیت‌هاب (`api.github.com`) از طریق `fetch` �
 | `draft` | boolean | خیر | پیش‌فرض `false` |
 | `prerelease` | boolean | خیر | پیش‌فرض `false` |
 
-</div>
-
 خروجی: `{ html_url, id, tag_name }`.
 
 ### `delete_repository`
-
-<div dir="ltr">
 
 | پارامتر | نوع | الزامی | توضیحات |
 | --- | --- | --- | --- |
 | `owner` | string | بله | مالک مخزن |
 | `repo` | string | بله | نام مخزن |
-
-</div>
 
 مخزن را برای همیشه حذف می‌کند. خروجی: `{ deleted: true, full_name }`.
 نیاز به یک PAT کلاسیک با scope `delete_repo` دارد — توکن‌های fine-grained
@@ -151,15 +109,11 @@ REST API معمولی گیت‌هاب (`api.github.com`) از طریق `fetch` �
 
 ### کلون و نصب وابستگی‌ها
 
-<div dir="ltr">
-
 ```bash
 git clone https://github.com/MatinMHF/github-mcp-lite.git
 cd github-mcp-lite
 npm install
 ```
-
-</div>
 
 ### پیکربندی توکن
 
@@ -171,45 +125,31 @@ npm install
 
 ### اجرای مستقیم
 
-<div dir="ltr">
-
 ```bash
 GITHUB_PERSONAL_ACCESS_TOKEN=ghp_xxx node index.js
 ```
-
-</div>
 
 سرور از طریق stdio ارتباط برقرار می‌کند، پس باید توسط یک کلاینت MCP (مثل
 Claude Code یا Claude Desktop) اجرا شود، نه به‌صورت تعاملی و مستقل.
 
 ### ثبت در Claude Code
 
-<div dir="ltr">
-
 ```bash
 claude mcp add github-lite -s user -e GITHUB_PERSONAL_ACCESS_TOKEN=<your_token> -- node /path/to/index.js
 ```
-
-</div>
 
 در PowerShell ویندوز، جداکننده `--` را با کوتیشن `"--"` بنویسید — PowerShell
 یک `--` بدون کوتیشن را قبل از رسیدن به آرگومان‌های اسکریپت به‌طور خاموش حذف
 می‌کند که باعث خرابی تجزیه آرگومان‌ها می‌شود:
 
-<div dir="ltr">
-
 ```powershell
 claude mcp add github-lite -s user -e GITHUB_PERSONAL_ACCESS_TOKEN=<your_token> "--" node "C:/path/to/index.js"
 ```
-
-</div>
 
 ### ثبت در Claude Desktop (یا هر کلاینت سازگار با MCP)
 
 یک ورودی به تنظیمات سرور MCP کلاینت خود اضافه کنید (مثلاً
 `claude_desktop_config.json`):
-
-<div dir="ltr">
 
 ```json
 {
@@ -224,8 +164,6 @@ claude mcp add github-lite -s user -e GITHUB_PERSONAL_ACCESS_TOKEN=<your_token> 
   }
 }
 ```
-
-</div>
 
 ### مثال یک جریان کاری
 
