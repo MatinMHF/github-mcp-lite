@@ -32,10 +32,13 @@ using nothing but a token you already have.
 | Tool | Description | Destructive? |
 | --- | --- | --- |
 | `get_authenticated_user` | Return the login/profile for the account owning the configured token. | No |
+| `list_repositories` | List repositories the token can see, newest-updated first. | No |
 | `create_repository` | Create a repo owned by the authenticated user. Auto-initialized with a README so a default branch exists immediately. | No |
 | `commit_files` | Create or update one or more text files in a single commit. | Yes (overwrites file contents) |
+| `commit_directory` | Upload an entire local directory in one commit. Handles binary files and respects `.gitignore` inside a git work tree. | Yes (overwrites file contents) |
 | `create_release` | Publish a tagged GitHub release. | No |
 | `delete_repository` | Permanently delete a repository. Requires the `delete_repo` token scope. | **Yes, irreversible** |
+| `github_request` | Authenticated passthrough to any `api.github.com` path, any verb. | **Yes — full token authority** |
 
 Each tool is annotated with `readOnlyHint` / `destructiveHint` /
 `openWorldHint` metadata so MCP clients can surface appropriate confirmation
@@ -44,6 +47,19 @@ prompts.
 ### `get_authenticated_user`
 
 No input. Returns `{ login, html_url, name }` for the token's owner.
+
+### `list_repositories`
+
+| Param | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `affiliation` | string | no | Comma-separated: `owner`, `collaborator`, `organization_member`. Defaults to all three |
+| `visibility` | `all` \| `public` \| `private` | no | Defaults to `all` |
+| `per_page` | number | no | 1–100, defaults to `100` |
+| `page` | number | no | Defaults to `1` |
+
+Wraps `GET /user/repos`, sorted by most recently updated. Returns an array of
+`{ full_name, private, language, updated_at, html_url }`. Results are paginated
+— a full page means you should ask for the next one.
 
 ### `create_repository`
 
@@ -68,6 +84,28 @@ Returns `{ full_name, html_url, clone_url, default_branch }`.
 Internally this creates blobs, a tree, and a commit via the Git Data API,
 then fast-forwards the branch ref — so it's a real single commit, not one
 commit per file. Returns `{ commit_sha, html_url, files_changed }`.
+
+### `commit_directory`
+
+| Param | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `owner` | string | yes | Repository owner |
+| `repo` | string | yes | Repository name |
+| `directory` | string | yes | Absolute path to the local directory to upload |
+| `branch` | string | no | Defaults to the repo's default branch |
+| `message` | string | yes | Commit message |
+| `exclude` | array of string | no | Extra path substrings to skip, e.g. `['.env', 'secrets/']` |
+
+Use this instead of `commit_files` when pushing a whole project. Inside a git
+work tree it defers to `git ls-files` so `.gitignore` is honoured; otherwise it
+walks the directory and prunes the usual junk (`node_modules`, `.git`, `dist`,
+`build`, `.next`, `coverage`). Binary files are detected and uploaded as blobs;
+text files are inlined into the tree, and the tree is built in chunks so a
+large project stays within a handful of round trips. Returns
+`{ commit_sha, html_url, files_uploaded, skipped }`.
+
+> **Note:** this merges onto the existing tree — it adds and updates files but
+> never deletes. A file removed locally will still be present on GitHub.
 
 ### `create_release`
 
@@ -94,6 +132,33 @@ Returns `{ html_url, id, tag_name }`.
 Permanently deletes the repository. Returns `{ deleted: true, full_name }`.
 Requires a classic PAT with the `delete_repo` scope — fine-grained tokens
 generally cannot delete repositories.
+
+### `github_request`
+
+| Param | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `path` | string | yes | API path beginning with `/`, query string included |
+| `method` | `GET` \| `POST` \| `PATCH` \| `PUT` \| `DELETE` | no | Defaults to `GET` |
+| `body` | object | no | JSON body for `POST` / `PATCH` / `PUT` |
+
+An escape hatch for anything the dedicated tools don't cover: code scanning and
+secret scanning alerts, deployments, commit statuses, repository invitations,
+issues, pull requests, orgs, gists. `path` is everything after
+`https://api.github.com`, e.g. `/repos/OWNER/REPO/code-scanning/alerts`.
+Returns the parsed JSON response.
+
+One generic tool rather than a wrapper per endpoint means the server can't fall
+behind your token — a scope you add later is reachable with no code change.
+
+> **Warning:** this carries the token's full authority, including `DELETE` on
+> any resource the token can reach. It is annotated `destructiveHint: true`.
+> If you want the reach without the risk, narrow the `method` enum in
+> `index.js` to `GET` and it becomes a read-only window over every scope.
+
+Paths are validated to begin with a single `/`, so absolute URLs
+(`https://…`) and protocol-relative paths (`//…`) are rejected — without that,
+a crafted path would send your bearer token to another host. `test.js` covers
+this; run it with `node test.js`.
 
 ## Installation
 
@@ -179,9 +244,17 @@ A typical session once the server is registered with your MCP client:
 ## Security notes
 
 - The token is read once from the environment at startup and never logged.
-- `commit_files` and `delete_repository` are marked `destructiveHint: true`
-  in their tool annotations — well-behaved MCP clients should prompt for
-  confirmation before invoking them.
+- `commit_files`, `commit_directory`, `delete_repository` and `github_request`
+  are marked `destructiveHint: true` in their tool annotations — well-behaved
+  MCP clients should prompt for confirmation before invoking them.
+- `github_request` is the widest of these: it can reach any endpoint the token
+  is allowed to reach, with any verb. On a classic PAT the `repo` scope also
+  grants its children — `repo:status`, `repo_deployment`, `public_repo`,
+  `repo:invite` and `security_events` — which cannot be unticked individually.
+  That last one means read *and write* access to code scanning and secret
+  scanning alerts across every repo you own. A fine-grained token scoped to
+  Contents, Administration and Metadata avoids it, at the cost of repository
+  creation being unreliable.
 - Because this server has `openWorldHint: true` on every tool (it makes
   real network calls to `api.github.com`), only run it with a token scoped
   to what you actually need.

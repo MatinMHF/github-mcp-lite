@@ -65,7 +65,7 @@ function textResult(obj) {
   return { content: [{ type: "text", text: typeof obj === "string" ? obj : JSON.stringify(obj, null, 2) }] };
 }
 
-const server = new McpServer({ name: "github-mcp-lite", version: "1.0.0" });
+const server = new McpServer({ name: "github-mcp-lite", version: "1.1.0" });
 
 server.registerTool(
   "get_authenticated_user",

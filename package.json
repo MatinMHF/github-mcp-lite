@@ -1,6 +1,9 @@
 {
   "name": "github-mcp-lite",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "scripts": {
+    "test": "node test.js"
+  },
   "description": "Minimal MCP server for creating GitHub repos, committing files, and publishing releases via a PAT — no Docker, no Copilot subscription required",
   "type": "module",
   "main": "index.js",
