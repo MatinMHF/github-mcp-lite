@@ -52,11 +52,16 @@ representing the community in public spaces.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the maintainer at **nopy1385@gmail.com**. All complaints will be
-reviewed and investigated promptly and fairly.
+reported privately to the maintainer by [opening a draft security
+advisory](../../security/advisories/new) on this repository — it is visible
+only to the maintainer, and works for conduct reports as well as security
+ones. If you would rather not use that, or the report concerns the maintainer,
+use [GitHub's abuse reporting
+form](https://support.github.com/contact/report-abuse).
 
-All maintainers are obligated to respect the privacy and security of the
-reporter of any incident.
+All complaints will be reviewed and investigated promptly and fairly. All
+maintainers are obligated to respect the privacy and security of the reporter
+of any incident.
 
 ## Attribution
 
